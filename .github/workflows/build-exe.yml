@@ -1,0 +1,23 @@
+name: Build EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install pyinstaller pillow
+      - name: Build
+        run: pyinstaller --noconfirm --onefile --windowed --name PixelCat --icon icon.ico --hidden-import catart --hidden-import i18n PixelCat.pyw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelCat-exe
+          path: dist/PixelCat.exe
