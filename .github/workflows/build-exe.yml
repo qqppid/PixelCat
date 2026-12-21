@@ -1,9 +1,17 @@
 name: Build EXE
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. v1.0.0). Leave empty to only build."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,3 +29,13 @@ jobs:
         with:
           name: PixelCat-exe
           path: dist/PixelCat.exe
+      - name: Release
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.version }}" dist/PixelCat.exe \
+            --target "${{ github.sha }}" \
+            --title "PixelCat ${{ inputs.version }}" \
+            --notes-file RELEASE_NOTES.md
